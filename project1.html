@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encryption</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  .below-page2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffda79;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .boxpass {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 30px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    max-width: 400px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .boxpass i.fa-shield-halved {
+    font-size: 40px;
+    border-radius: 50%;
+    border: 2px solid plum;
+    background: linear-gradient(135deg, #2c5364, #42275a);
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin: 0 auto 10px auto;
+  }
+
+  label {
+    font-size: 15px;
+    color: #fff;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
+  .submit {
+    margin-top: 5px;
+    padding: 10px 15px;
+    font-size: 15px;
+    background-color: plum;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .submit:hover {
+    background-color: violet;
+  }
+
+  .progress-container {
+    margin-top: 20px;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 0 30px;
+
+
+  }
+
+  .progress-wrapper {
+    width: 100%;
+    position: relative;
+    
+  }
+
+  #progress-text {
+    position: absolute;
+    top: -25px;
+    right: 0;
+    font-size: 14px;
+    color: #fff;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 18px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #ffda79;
+    transition: width 0.3s ease;
+  }
+
+  .success-message {
+    margin-top: 15px;
+    padding: 8px 12px;
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  .success-message i {
+    color: #28a745;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+<body>
+  <div class="below-page2">
+    <h1>Encryption Management</h1>
+    
+    <div class="boxpass">
+      <i class="fa-solid fa-shield-halved"></i>
+      <label for="password"><i class="fa-solid fa-keyboard" style="margin-right:8px"></i> Please enter your word</label>
+      <input type="text" id="password" placeholder="Enter your word here..." required>
+      
+      <label for="confirm-password"><i class="fa-solid fa-lock" style="margin-right:8px"></i>Encrypted result</label>
+      <input type="text" id="confirm-password" placeholder="Your result will appear here..." readonly>
+      
+      <button type="button" class="submit" id="result"><i class="fa-solid fa-key"></i> Start encrypting</button>
+
+      <!-- ✅ 成功提示 -->
+      <div id="success-message" class="success-message">
+        <i class="fa-solid fa-circle-check"></i> Encryption Successful!
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-container">
+    <label for="progress"><i id="spinner" class="fa-solid fa-spinner" style="margin-right:8px"></i> Waiting encrypt</label>
+    <div class="progress-wrapper">
+      <span id="progress-text">0%</span>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 初始化绑定事件
+  function setup() {
+    document.querySelector(".submit").addEventListener("click", function(event) {
+      event.preventDefault();
+      encryptWord();
+    });
+  }
+
+  function encryptWord() {
+    let input = document.getElementById("password");
+    let confirmpassword = document.getElementById("confirm-password");
+    let word = input.value;
+
+    if (!word) {
+      alert("Please enter a word first!");
+      return;
+    }
+
+    let encrypted = btoa(word); // Base64 加密
+    confirmpassword.value = "";
+    simulateProgress(encrypted);
+  }
+
+  function simulateProgress(encrypted) {
+    let progressFill = document.getElementById("progress-fill");
+    let progressText = document.getElementById("progress-text");
+    let successMsg = document.getElementById("success-message");
+    let spinner = document.getElementById("spinner");
+    let width = 0;
+
+    successMsg.style.display = "none";
+    spinner.classList.add("fa-spin");
+
+    let interval = setInterval(frame, 50);
+
+    function frame() {
+      if (width >= 100) {
+        clearInterval(interval);
+        document.getElementById("confirm-password").value = encrypted;
+        spinner.classList.remove("fa-spin");
+        successMsg.style.display = "flex";
+      } else {
+        width++;
+        progressFill.style.width = width + '%';
+        progressText.innerText = width + '%';
+      }
+    }
+  }
+
+  window.onload = setup;
+</script>
+</body>
+</html>
